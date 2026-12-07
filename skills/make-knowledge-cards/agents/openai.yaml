@@ -1,0 +1,64 @@
+name: make-knowledge-cards
+display_name: Make Knowledge Cards
+version: 0.1.0
+license: MIT
+
+description: >
+  把用户粘贴的文章或本地 Markdown/TXT 文件转换为 5-8 张知识卡片。
+  每张卡片只讲一个知识点，按重要性筛选、合并重复表达，只使用原文已有信息，
+  信息不足时输出更少卡片而不凑数。
+
+entrypoint: SKILL.md
+
+interface:
+  display_name: "Make Knowledge Cards"
+  short_description: "把文章或 Markdown/TXT 笔记拆成 5-8 张单点知识卡片"
+  default_prompt: "把下面的内容做成知识卡片：\n\n{{input}}"
+
+inputs:
+  - name: pasted_text
+    type: text
+    required: false
+    description: 用户直接在对话中粘贴的文章或笔记正文
+  - name: file
+    type: file
+    required: false
+    formats:
+      - md
+      - markdown
+      - txt
+    description: 本地 Markdown 或纯文本文件路径，与 pasted_text 二选一
+
+outputs:
+  - name: cards
+    type: markdown
+    description: 5-8 张知识卡片，每张包含标题、要点、说明、原文依据
+  - name: cards_file
+    type: markdown
+    optional: true
+    description: 用户要求保存时写出 <源文件名>-cards.md
+
+tools:
+  required:
+    - file_read
+  optional:
+    - file_write
+
+tags:
+  - knowledge-management
+  - note-taking
+  - learning
+  - summarization
+
+capabilities:
+  - 从长文中筛选真正重要的知识点，剔除背景铺垫、举例细节与重复表述
+  - 识别同一知识点的多种措辞并合并为一张卡片
+  - 对原文自相矛盾之处如实记录，不替作者裁决
+  - 按信息量决定卡片数量，信息不足时明确说明而不注水
+
+limitations:
+  - 不支持网页抓取，需要用户自行粘贴正文
+  - 不支持 PDF、Word、图片、扫描件，需先转为 Markdown 或纯文本
+  - 不支持 Anki 牌组导入导出
+  - 不提供图形界面
+  - 不补充原文以外的知识、例子或数据
